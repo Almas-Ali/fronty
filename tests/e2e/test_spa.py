@@ -80,9 +80,8 @@ def test_navigation_without_reload(page):
     assert page.evaluate('window.__alive') is True
     assert page.title() == 'Two · E2E'
     assert page.inner_text('[aria-current=page]') == 'Two'
-    page.go_back()
-    page.wait_for_url(page.base + '/')
-    assert page.inner_text('h1') == 'One'
+    page.go_back()  # the URL changes at once; the content swaps in after the fetch, so wait for it
+    sync_api.expect(page.locator('h1')).to_have_text('One')
     assert page.evaluate('window.__alive') is True
 
 
