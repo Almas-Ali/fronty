@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 (2026-12-13)
+
+### Docs
+- README: logo, badges, author credit and a screenshot (shown on PyPI).
+- Docs site: restored the branded home page and added an Examples page with screenshots.
+
 ## 0.1.0 (2026-12-13)
 
 A rewrite. Fronty is now a zero-dependency, full-stack website framework.
