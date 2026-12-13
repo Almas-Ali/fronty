@@ -6,11 +6,13 @@ Set FRONTY_E2E_CHANNEL=msedge (or chrome) to use an installed browser instead.
 
 import os
 import threading
+from types import SimpleNamespace
 
 import pytest
 
 sync_api = pytest.importorskip('playwright.sync_api')
 
+import fronty.server  # noqa: E402
 from fronty import App, action, ui  # noqa: E402
 from fronty.server import make_server  # noqa: E402
 
@@ -49,8 +51,9 @@ def build_app(tmp_path):
 
 
 @pytest.fixture
-def page(tmp_path):
-    server = make_server(build_app(tmp_path), '127.0.0.1', 0)
+def page(tmp_path, request):
+    dev = getattr(request, 'param', False)  # parametrize indirectly with True for a dev server
+    server = make_server(build_app(tmp_path), '127.0.0.1', 0, dev=dev)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     with sync_api.sync_playwright() as pw:
         try:
@@ -104,3 +107,28 @@ def test_non_html_links_fall_back_to_full_load(page):
     page.click('#json')
     page.wait_for_url('**/api/x')
     assert page.evaluate('window.__alive') is None
+
+
+@pytest.mark.parametrize('page', [True], indirect=True)
+def test_livereload_backs_off_while_server_is_down_then_reloads(page, monkeypatch):
+    down = threading.Event()
+
+    def stream_sleep(seconds):
+        if down.wait(seconds):
+            raise OSError('server going down')  # ends the open live-reload stream
+
+    monkeypatch.setattr(fronty.server, 'time', SimpleNamespace(sleep=stream_sleep))
+    page.goto(page.base + '/')
+    page.evaluate('window.__alive = true')
+    hits = []
+    page.on('request', lambda r: hits.append(r.url.removeprefix(page.base)))
+
+    page.route('**/_fx/reload', lambda route: route.abort())  # reconnects fail while "down"
+    down.set()
+    page.wait_for_timeout(5000)
+    assert hits.count('/') == 0  # no polling of the page itself
+    assert 1 <= hits.count('/_fx/reload') <= 7  # retries with backoff, not every 400 ms
+
+    down.clear()
+    page.unroute('**/_fx/reload')  # back up: the next reconnect reloads the page
+    page.wait_for_function('window.__alive === undefined', timeout=15000)

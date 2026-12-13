@@ -1,8 +1,19 @@
-// Dev only. The event stream drops when the server restarts; poll until it is back, then reload.
+// Dev only. The stream drops when the dev server restarts; reconnect, and reload once it is back.
+// Backoff (0.5s, growing to 10s) keeps a stopped server from flooding the network.
 (() => {
-  const events = new EventSource('/_fx/reload');
-  events.onerror = () => {
-    events.close();
-    setInterval(() => fetch('/', { method: 'HEAD' }).then(() => location.reload(), () => {}), 400);
-  };
+  let delay = 500;
+  let dropped = false;
+  (function connect() {
+    const events = new EventSource('/_fx/reload');
+    events.onopen = () => {
+      if (dropped) location.reload();
+      delay = 500;
+    };
+    events.onerror = () => {
+      events.close();
+      dropped = true;
+      setTimeout(connect, delay);
+      delay = Math.min(delay * 1.5, 10000);
+    };
+  })();
 })();
