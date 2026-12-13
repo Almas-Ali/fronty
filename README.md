@@ -88,7 +88,7 @@ mysite/
 - The built-in server (`fronty start`) has a fixed worker pool, timeouts, gzip, security headers, body limits and clean SIGTERM shutdown.
 - `App` is a WSGI app, so for heavy traffic use `waitress-serve app:app` or `gunicorn app:app`.
 - Server actions are protected against cross-site requests. Built-in CSS/JS are served with content-hash, cache-forever URLs.
-- See [Deployment](https://almas-ali.github.io/fronty/deployment/) for Docker, reverse proxies and static hosting.
+- See [Deployment](https://almas-ali.github.io/fronty/deployment.html) for Docker, reverse proxies and static hosting.
 
 ## Contributing
 

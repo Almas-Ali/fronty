@@ -1,6 +1,6 @@
 # Installation
 
-Fronty needs **Python 3.10 or newer** and nothing else.
+Fronty needs **Python 3.10 or newer** and nothing else (tested on 3.10–3.15).
 
 ```bash
 pip install fronty
