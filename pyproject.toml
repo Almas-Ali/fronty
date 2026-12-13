@@ -34,7 +34,7 @@ classifiers = [
 Homepage = "https://github.com/Almas-Ali/fronty"
 Documentation = "https://almas-ali.github.io/fronty/"
 Repository = "https://github.com/Almas-Ali/fronty"
-Changelog = "https://github.com/Almas-Ali/fronty/blob/master/CHANGELOG.md"
+Changelog = "https://github.com/Almas-Ali/fronty/blob/main/CHANGELOG.md"
 "Bug Tracker" = "https://github.com/Almas-Ali/fronty/issues"
 
 [project.scripts]
