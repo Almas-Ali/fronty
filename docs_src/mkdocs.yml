@@ -72,6 +72,7 @@ nav:
   - Overview: index.md
   - Installation: installation.md
   - Quick Start: quick-start.md
+  - Examples: examples.md
   - Guide:
       - Pages & Routing: guide/pages.md
       - UI & Components: guide/components.md
