@@ -5,3 +5,9 @@ __pycache__
 build/
 dist/
 docs_src/site/
+htmlcov/
+.pytest_cache/
+.venv/
+.ruff_cache/
+.mypy_cache/
+.coverage

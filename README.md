@@ -1,147 +1,100 @@
-# Fronty - A frontend web framework
+# Fronty
 
-Created by [**@Almas-Ali**](https://github.com/Almas-Ali)
+Build websites in pure Python: pages, layouts, server actions, SPA navigation and a clean built-in design.
+**Zero dependencies**: Python 3.10+ is all you need. No Node, no npm, no build step.
 
-Learn from the official [**`Documentation`**](https://almas-ali.github.io/fronty/)
-
-## Table of Contents
-
-- [What is Fronty?](#what-is-fronty)
-- [Installation](#installation)
-- [Example Projects](#example-projects)
-- [How to run the example projects](#how-to-run-the-example-projects)
-- [How to create a new project](#how-to-create-a-new-project)
-- [Contributing](#contributing)
-
-## What is Fronty?
-
-Fronty is a frontend web framework. It is a Python library that allows you to create web pages using only Python. No HTML, CSS, or JavaScript required. But you can still use them if you want. Basic knowledge of HTML, CSS, and JavaScript is required to use Fronty.
-
-## Installation
-
-Easy to install with pip.
+[Documentation](https://almas-ali.github.io/fronty/) · [Examples](examples/) · [Changelog](CHANGELOG.md)
 
 ```bash
 pip install fronty
 ```
 
-## Example Projects
-
-[**`Starter Project`**](https://github.com/Almas-Ali/fronty/tree/master/examples/starter%20project)
-
-![Screenshort_1](https://raw.githubusercontent.com/Almas-Ali/fronty/master/examples/starter%20project/screenshot_1.png "Starter Project Screenshot 1")
-
-[**`Bootstrap Integration`**](https://github.com/Almas-Ali/fronty/tree/master/examples/Bootstrap%20integration)
-
-![Screenshort_1](https://raw.githubusercontent.com/Almas-Ali/fronty/master/examples/Bootstrap%20integration/screenshot_1.png "Bootstrap Integration Screenshot 1")
-
-[**`Custom CSS Project`**](https://github.com/Almas-Ali/fronty/tree/master/examples/Custom%20CSS%20Project)
-
-![Screenshort_1](https://raw.githubusercontent.com/Almas-Ali/fronty/master/examples/Custom%20CSS%20Project/screenshot_1.png "Custom CSS Project Screenshot 1")
-
-![Screenshort_2](https://raw.githubusercontent.com/Almas-Ali/fronty/master/examples/Custom%20CSS%20Project/screenshot_2.png "Custom CSS Project Screenshot 2")
-
-## How to run the example projects
-
-1. Clone the repository
-
-```bash
-git clone https://github.com/Almas-Ali/fronty.git
-```
-
-2. Go to the example project directory
-
-```bash
-cd fronty/examples/starter\ project
-```
-
-3. Run the project
-
-```bash
-python app.py
-```
-
-**Note:** You have to install a backend server to run the project. Fronty does not provide a backend server. You can use any backend server you want. For example, you can use Flask. You can also use Fronty with Django. But you have to install Django first. For simplicity, we have used Flask in the example projects. We are woring on a backend server for Fronty. It will be available soon.
-
-## How to create a new project
-
-1. Create a new directory
-
-```bash
-mkdir my_project
-```
-
-2. Go to the directory
-
-```bash
-cd my_project
-```
-
-3. Create a new file named `app.py`
-
-```bash
-touch app.py
-```
-
-4. Open the file with your favorite text editor
-
-5. Copy the following code and paste it in the file
+## A website in one file
 
 ```python
-from flask import Flask, request
-from fronty.html import *
+from fronty import App, action, ui
 
-app = Flask(__name__)
-
-
-def home(request) -> Html:
-    '''This is the home page view function'''
-    return Html(
-        Head(
-            Title('Home'),
-            Meta(charset='utf-8'),
-            Meta(name='viewport', content='width=device-width, initial-scale=1'),
-        ),
-        Body(
-            Element(
-                'center',
-                Element(
-                    'h1',
-                    'Welcome to Fronty!'
-                ),
-                Element(
-                    'p',
-                    'Fronty is a frontend web framework.'
-                ),
-            )
-        )
-    )
+app = App('Acme', nav={'Home': '/', 'Blog': '/blog'})
+likes = 0
 
 
-@app.route('/')
-def index() -> str:
-    '''This is the home page view function'''
-    return home(
-        request=request,
-    ).render()
+@action                      # a Python function the browser can call
+def like():
+    global likes
+    likes += 1
+    return like_button()     # returned HTML replaces the button
+
+
+def like_button():
+    return ui.button(f'♥ {likes}', on_click=like, class_='secondary')
+
+
+@app.page('/')
+def home():
+    return [
+        ui.hero('Websites in pure Python', 'Nothing to install but Python.', like_button()),
+        ui.grid(ui.card(ui.p('Each @app.page is a route.'), title='Routing')),
+    ]
+
+
+@app.page('/blog/{slug}')    # {slug} becomes an argument
+def post(slug):
+    return ui.h1(slug)
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run()                # http://127.0.0.1:8000 with auto-reload
 ```
 
-6. Run the project
+## A project with file-based routing (like Next.js)
 
 ```bash
-python app.py
+fronty new mysite && cd mysite
+fronty dev        # dev server: auto-reload, live refresh, tracebacks
+fronty build      # static HTML in dist/
+fronty start      # production server (or any WSGI server: waitress-serve app:app)
 ```
 
-7. Open the browser and go to `http://127.0.0.1:5000/`
+```
+mysite/
+  app.py              # optional: app = App('My Site', nav={...}, accent='#e11d48')
+  public/             # static files served at /
+  pages/
+    index.py          # /
+    about.py          # /about
+    blog/[slug].py    # /blog/{slug}  (def paths() lists slugs for `fronty build`)
+    layout.py         # optional: def layout(content): ...
+```
 
-![Screenshort_1](https://raw.githubusercontent.com/Almas-Ali/fronty/master/examples/starter%20project/screenshot_1.png "Starter Project Screenshot 1")
+## Cheat sheet
+
+| What | How |
+|---|---|
+| Any HTML tag | `ui.div(...)`, `ui.a('Go', href='/')`. Text is escaped automatically |
+| Attributes | `class_='x'`, `data_id=1` → `data-id="1"`, `hidden=True`, `for_='name'` |
+| Components | `navbar` `hero` `card` `grid` `stack` `row` `link_button` `badge` `alert` `field` `data_table` |
+| Server action | `@action` + `ui.button(on_click=fn)` or `ui.form(..., action=fn)`; form fields arrive as arguments |
+| Swap another element | `ui.button(..., on_click=fn, swap='#result')` |
+| SPA navigation | automatic for same-site links, with hover prefetch; `data_reload=True` opts out |
+| Request data | declare a `request` argument: `.query`, `.form`, `.json()`, `.cookies`, `.headers` |
+| Errors & redirects | `raise NotFound`, `raise HTTPError(403)`, `return redirect('/login')`, `@app.error(404)` |
+| JSON API | `@app.api('/api/x', methods=('GET', 'POST'))`, return a dict or list |
+| Layout | `@app.layout` with `def layout(content): ...` |
+| Theme | `App(accent='#e11d48')`; dark mode follows the OS |
+| Inside Flask/Django | elements render anywhere: `str(ui.h1('Hi'))`, and they work in Jinja templates |
+
+## Production
+
+- The built-in server (`fronty start`) has a fixed worker pool, timeouts, gzip, security headers, body limits and clean SIGTERM shutdown.
+- `App` is a WSGI app, so for heavy traffic use `waitress-serve app:app` or `gunicorn app:app`.
+- Server actions are protected against cross-site requests. Built-in CSS/JS are served with content-hash, cache-forever URLs.
+- See [Deployment](https://almas-ali.github.io/fronty/deployment.html) for Docker, reverse proxies and static hosting.
 
 ## Contributing
 
-Pull requests are welcome. For any changes, please open an issue first to discuss what you would like to change.
+```bash
+uv sync --extra dev
+uv run ruff check src tests examples && uv run mypy && uv run pytest --cov
+```
 
-**Thanks for using Fronty!**
+See [contribution.md](docs_src/docs/contribution.md) for the code layout. MIT licensed.

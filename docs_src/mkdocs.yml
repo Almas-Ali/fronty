@@ -1,5 +1,5 @@
 site_name: Fronty
-site_description: "Fronty is a simple, fast and lightweight front-end framework for faster and easier web development."
+site_description: "Build websites in pure Python: pages, layouts, server actions, SPA navigation and a built-in design system. Zero dependencies."
 site_author: "Md. Almas Ali"
 site_url: "https://almas-ali.github.io/fronty/"
 repo_url: "https://github.com/Almas-Ali/fronty"
@@ -70,33 +70,16 @@ plugins:
 
 nav:
   - Overview: index.md
-  - Examples: examples.md
   - Installation: installation.md
   - Quick Start: quick-start.md
-  - Components:
-      - Introduction: components/introduction.md
-      - HTML Components:
-          - Introduction: components/html/introduction.md
-          - Attributes: components/html/attributes.md
-      - CSS Components:
-          - Introduction: components/css/introduction.md
-          - Attributes: components/css/attributes.md
-      - JavaScript Components:
-          - Introduction: components/js/introduction.md
-  - Customization: 
-      - Introduction: customization/introduction.md
-      - HTML Customization: customization/customized-html.md
-      - CSS Customization: customization/customized-css.md
-      - JavaScript Customization: customization/customized-js.md
-  - Widgets:
-      - Introduction: widgets/introduction.md
-      - Attributes: widgets/attributes.md
-  - Projects:
-      - Starter Project: projects/starter-project.md
-      - Bootstrap Integration: projects/bootstrap-integration.md
-      - Custom CSS Project: projects/custom-css-project.md
-  - Blog: blog/index.md
-  - Contribution: contribution.md
+  - Guide:
+      - Pages & Routing: guide/pages.md
+      - UI & Components: guide/components.md
+      - Server Actions: guide/actions.md
+      - SPA Navigation: guide/navigation.md
+      - API Routes: guide/api.md
+  - Deployment: deployment.md
+  - Contributing: contribution.md
 
 markdown_extensions:
   - toc:
