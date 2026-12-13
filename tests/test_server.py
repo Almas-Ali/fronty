@@ -2,7 +2,11 @@
 
 import http.client
 import io
+import logging
+import socket
+import struct
 import threading
+import time
 from wsgiref.validate import validator
 
 import pytest
@@ -58,6 +62,19 @@ def test_body_limits_over_http(server, app):
     assert res.status == 413
     res, _ = fetch(server, 'POST', '/api/sum', headers={'Content-Length': 'abc'})
     assert res.status == 400
+
+
+def test_idle_and_aborted_connections_are_silent(server, capsys, caplog):
+    server.RequestHandlerClass.timeout = 0.2
+    idle = socket.create_connection(server.server_address)  # keep-alive client that never sends
+    aborted = socket.create_connection(server.server_address)
+    aborted.sendall(b'GET / HT')  # half a request, then a hard reset (what browsers do on navigation)
+    aborted.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack('ii', 1, 0))
+    aborted.close()
+    time.sleep(0.6)
+    idle.close()
+    assert 'Traceback' not in capsys.readouterr().err
+    assert not [r for r in caplog.records if r.levelno >= logging.WARNING]
 
 
 def call_wsgi(app, method, path, query='', body=b'', **extra):

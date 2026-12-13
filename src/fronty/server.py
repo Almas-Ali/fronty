@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 import os
 import signal
+import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -70,16 +71,28 @@ class Handler(BaseHTTPRequestHandler):
     def version_string(self) -> str:
         return self.server_version  # don't advertise the Python version
 
-    def log_message(self, format: str, *args: Any) -> None:
+    def log_request(self, code: int | str = '-', size: int | str = '-') -> None:
         if self.path != LIVE_RELOAD_PATH:
-            logger.info('  %s %s %s', self.command, self.path, args[1] if len(args) > 1 else '')
+            logger.info('  %s %s %s', self.command, self.path, int(code) if isinstance(code, int) else code)
+
+    def log_error(self, format: str, *args: Any) -> None:
+        # Called before a request line exists (so no self.path); an idle keep-alive timeout is routine.
+        if not format.startswith('Request timed out'):
+            logger.warning('  ' + format, *args)
 
 
-class PooledHTTPServer(ThreadingHTTPServer):
-    """Like ThreadingHTTPServer, but with a fixed number of worker threads."""
-
+class _Server(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = os.name != 'nt'  # on Windows SO_REUSEADDR lets two servers share a port
+
+    def handle_error(self, request: Any, client_address: Any) -> None:
+        if isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError)):
+            return  # the client went away (closed tab, navigation, network drop): not a server error
+        logger.exception('  error serving %s', client_address[0])
+
+
+class PooledHTTPServer(_Server):
+    """Like ThreadingHTTPServer, but with a fixed number of worker threads."""
 
     def __init__(self, address: tuple[str, int], handler: type[BaseHTTPRequestHandler], workers: int) -> None:
         super().__init__(address, handler)
@@ -93,11 +106,8 @@ class PooledHTTPServer(ThreadingHTTPServer):
         self._pool.shutdown(wait=False, cancel_futures=True)
 
 
-class DevHTTPServer(ThreadingHTTPServer):
+class DevHTTPServer(_Server):
     """One thread per connection: live-reload streams stay open without starving a pool."""
-
-    daemon_threads = True
-    allow_reuse_address = os.name != 'nt'
 
 
 def make_server(app: App, host: str, port: int, *, dev: bool = False, workers: int = 32) -> ThreadingHTTPServer:
