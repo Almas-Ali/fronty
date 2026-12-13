@@ -1,67 +1,88 @@
-[project]
-name = "fronty"
-dynamic = ["version"]
-dependencies = []
-requires-python = ">=3.7"
-authors = [{name = "Md. Almas Ali", email = "almaspr3@gmail.com"}]
-maintainers = [{name = "Md. Almas Ali", email = "almaspr3@gmail.com"}]
-description = "A frontend web framework"
-readme = "README.md"
-license = {file = "LICENSE"}
-keywords = [
-    "web framework",
-    "frontend framework",
-    "frontend",
-    "web",
-    "framework",
-    "html",
-    "css",
-    "javascript",
-    "simple",
-    "easy",
-    "fast",
-    "lightweight",
-    "light",
-    "light-weight",
-    "quick",
-    "rapid",
-]
-classifiers = [
-    "Topic :: Internet",
-    "Development Status :: 3 - Alpha",
-    "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
-    "Operating System :: OS Independent",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.7",
-    "Programming Language :: Python :: 3.8",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
-]
-
-
-[project.urls]
-Homepage = "https://github.com/Almas-Ali/fronty"
-Documentation = "https://github.com/Almas-Ali/fronty#readme"
-Repository = "https://github.com/Almas-Ali/fronty"
-"Bug Tracker" = "https://github.com/Almas-Ali/fronty/issues"
-
-
-[project.scripts]
-fronty = "fronty.cli:main"
-
-
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
+[project]
+name = "fronty"
+dynamic = ["version"]
+description = "Build websites in pure Python: pages, layouts, server actions, SPA navigation and a built-in design system. Zero dependencies."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = []
+authors = [{ name = "Md. Almas Ali", email = "almaspr3@gmail.com" }]
+maintainers = [{ name = "Md. Almas Ali", email = "almaspr3@gmail.com" }]
+keywords = ["web framework", "frontend", "ssr", "spa", "html", "components", "nextjs", "wsgi"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Web Environment",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
+    "Topic :: Internet :: WWW/HTTP :: WSGI :: Application",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/Almas-Ali/fronty"
+Documentation = "https://almas-ali.github.io/fronty/"
+Repository = "https://github.com/Almas-Ali/fronty"
+Changelog = "https://github.com/Almas-Ali/fronty/blob/master/CHANGELOG.md"
+"Bug Tracker" = "https://github.com/Almas-Ali/fronty/issues"
+
+[project.scripts]
+fronty = "fronty.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.6", "mypy>=1.10"]
+e2e = ["playwright>=1.45"]
+docs = ["mkdocs==1.6.0", "mkdocs-material==9.5.25"]
 
 [tool.hatch.version]
-path = "fronty/__init__.py"
+path = "src/fronty/__init__.py"
 
+[tool.hatch.build.targets.wheel]
+packages = ["src/fronty"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/fronty", "tests", "README.md", "CHANGELOG.md", "LICENSE"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["src", "tests"]
+extend-exclude = ["_legacy", "docs_src"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "C4", "PT"]
 
 [tool.ruff.format]
 quote-style = "single"
+
+[tool.mypy]
+python_version = "3.10"
+files = ["src/fronty"]
+exclude = ["src/fronty/templates/"]
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = ["e2e: browser tests (need the e2e extra and a Chromium-based browser)"]
+
+[tool.coverage.run]
+source_pkgs = ["fronty"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]
