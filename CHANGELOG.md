@@ -16,7 +16,7 @@ A rewrite. Fronty is now a zero-dependency, full-stack website framework.
 - WSGI support (`App` is a WSGI callable).
 - Static export (`fronty build`) with `paths` for dynamic pages.
 - CLI: `fronty new | dev | start | build`; dev mode auto-reloads and refreshes the browser.
-- Type hints (`py.typed`), strict mypy, ruff, and a CI matrix across Linux, Windows and macOS on Python 3.10–3.13.
+- Type hints (`py.typed`), strict mypy, ruff, and a CI matrix across Linux, Windows and macOS on Python 3.10–3.15.
 
 ### Removed
 - The old `fronty.html`, `fronty.css`, `fronty.js` and `fronty.widgets` class-per-tag APIs.
